@@ -2,28 +2,29 @@
 // Glassmorphism + Neumorphism + Dark Theme
 
 .quantum-24h-container {
-    padding: 2rem;
+    padding: 1.5rem;
     background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
     min-height: 100vh;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: #e0e0e0;
+    padding-bottom: 100px;
 
     .quantum-24h-header {
-        margin-bottom: 2rem;
+        margin-bottom: 1.5rem;
         text-align: center;
 
         .quantum-24h-title {
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: 800;
             background: linear-gradient(135deg, #00ff88 0%, #00ccff 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin: 0 0 0.5rem 0;
+            margin: 0 0 0.25rem 0;
             letter-spacing: 2px;
         }
 
         .quantum-24h-subtitle {
-            font-size: 1.1rem;
+            font-size: 0.95rem;
             color: #888;
             margin: 0;
         }
@@ -71,8 +72,8 @@
     background: rgba(20, 30, 60, 0.4);
     backdrop-filter: blur(20px) saturate(1.5);
     border: 1px solid rgba(0, 255, 136, 0.1);
-    border-radius: 16px;
-    padding: 1.5rem;
+    border-radius: 12px;
+    padding: 1rem;
     transition: all 0.3s ease;
 
     &:hover {
@@ -82,35 +83,113 @@
     }
 
     .panel-title {
-        font-size: 1.2rem;
+        font-size: 1rem;
         font-weight: 700;
-        margin: 0 0 1.5rem 0;
+        margin: 0 0 1rem 0;
         color: #00ff88;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
     }
 }
 
-// Overview Layout
-.quantum-24h-overview {
-    display: grid;
-    gap: 2rem;
+// Unified Page Layout
+.quantum-24h-unified-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
 
-    .overview-top-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 1.5rem;
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ff88 0%, #00ccff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 0.75rem 0;
+            padding-bottom: 0.25rem;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .section-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+
+            &.zones-row {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
     }
 
-    .overview-middle-row {
-        display: grid;
+    .section-recovery {
+        margin-top: 0.5rem;
+    }
+
+    .section-session-control .section-content {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .section-risk-management .section-content {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .section-market-analysis {
+        .section-content:first-of-type {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .section-trading-signals .section-content {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .section-trading-console .section-content {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .section-performance .section-content {
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 1.5rem;
     }
 
-    .overview-bottom-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-        gap: 1.5rem;
+    @media (max-width: 1600px) {
+        gap: 1.25rem;
+        
+        section .section-content {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        gap: 1rem;
+        
+        section {
+            gap: 0.75rem;
+
+            .section-title {
+                font-size: 1.2rem;
+                margin: 0 0 0.5rem 0;
+            }
+
+            .section-content {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 0.75rem;
+            }
+        }
+    }
+
+    @media (max-width: 768px) {
+        gap: 1rem;
+        
+        section {
+            .section-content {
+                grid-template-columns: 1fr;
+            }
+        }
     }
 }
 
@@ -162,15 +241,17 @@
 
     .session-controls {
         display: flex;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
 
         .btn {
             flex: 1;
-            padding: 1rem;
+            min-width: 100px;
+            padding: 0.75rem 1rem;
             border: none;
-            border-radius: 8px;
-            font-size: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -219,9 +300,9 @@
 // Circular Progress
 .circular-progress {
     position: relative;
-    width: 150px;
-    height: 150px;
-    margin: 1rem auto;
+    width: 120px;
+    height: 120px;
+    margin: 0.75rem auto;
 
     .progress-circle {
         transform: rotate(-90deg);
@@ -241,14 +322,14 @@
 
         .progress-value {
             display: block;
-            font-size: 1.8rem;
+            font-size: 1.4rem;
             font-weight: 700;
             color: #00ff88;
         }
 
         .progress-target {
             display: block;
-            font-size: 0.9rem;
+            font-size: 0.75rem;
             color: #666;
         }
     }
@@ -259,16 +340,16 @@
     .tracker-stats {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        margin-top: 1.5rem;
+        gap: 0.75rem;
+        margin-top: 1rem;
 
         .stat-item {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            padding: 0.75rem;
+            gap: 0.25rem;
+            padding: 0.5rem;
             background: rgba(40, 50, 90, 0.3);
-            border-radius: 8px;
+            border-radius: 6px;
 
             .stat-label {
                 font-size: 0.85rem;
@@ -317,24 +398,24 @@
     .stake-display {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
 
         .stake-info {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            padding: 0.75rem;
+            gap: 0.25rem;
+            padding: 0.5rem;
             background: rgba(40, 50, 90, 0.3);
-            border-radius: 8px;
+            border-radius: 6px;
 
             .info-label {
-                font-size: 0.85rem;
+                font-size: 0.8rem;
                 color: #888;
             }
 
             .info-value {
-                font-size: 1.2rem;
+                font-size: 1.1rem;
                 font-weight: 700;
                 color: #00ff88;
             }
@@ -342,45 +423,47 @@
     }
 
     .recommended-stake {
-        padding: 1rem;
+        padding: 0.75rem;
         background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 204, 255, 0.1) 100%);
         border: 1px solid rgba(0, 255, 136, 0.3);
-        border-radius: 8px;
+        border-radius: 6px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 1.5rem;
+        margin-bottom: 0.75rem;
 
         .stake-label {
             color: #888;
             font-weight: 600;
+            font-size: 0.9rem;
         }
 
         .stake-amount {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             font-weight: 700;
             color: #00ff88;
         }
     }
 
     .current-stake-input {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
 
         label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
             color: #888;
             font-weight: 600;
+            font-size: 0.85rem;
         }
 
         .stake-input {
             width: 100%;
-            padding: 0.75rem;
+            padding: 0.5rem;
             background: rgba(40, 50, 90, 0.6);
             border: 1px solid rgba(0, 255, 136, 0.2);
-            border-radius: 8px;
+            border-radius: 6px;
             color: #00ff88;
-            font-size: 1rem;
+            font-size: 0.9rem;
 
             &:focus {
                 outline: none;
@@ -391,12 +474,13 @@
     }
 
     .max-exposure-warning {
-        padding: 0.75rem;
+        padding: 0.5rem;
         background: rgba(255, 170, 0, 0.1);
         border: 1px solid rgba(255, 170, 0, 0.3);
-        border-radius: 8px;
+        border-radius: 6px;
         display: flex;
         justify-content: space-between;
+        font-size: 0.85rem;
 
         .warning-label {
             color: #888;
@@ -415,35 +499,37 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem;
+        padding: 0.75rem;
         background: rgba(40, 50, 90, 0.3);
-        border-radius: 8px;
-        margin-bottom: 1.5rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
 
         label {
             font-weight: 600;
             color: #aaa;
+            font-size: 0.9rem;
         }
     }
 
     .multiplier-input {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
 
         label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
             color: #888;
             font-weight: 600;
+            font-size: 0.85rem;
         }
 
         .input-field {
             width: 100%;
-            padding: 0.75rem;
+            padding: 0.5rem;
             background: rgba(40, 50, 90, 0.6);
             border: 1px solid rgba(0, 255, 136, 0.2);
-            border-radius: 8px;
+            border-radius: 6px;
             color: #00ff88;
-            font-size: 1rem;
+            font-size: 0.9rem;
 
             &:focus {
                 outline: none;
@@ -453,16 +539,16 @@
     }
 
     .stages-display {
-        padding: 1rem;
+        padding: 0.75rem;
         background: rgba(40, 50, 90, 0.3);
-        border-radius: 8px;
-        margin-bottom: 1rem;
+        border-radius: 6px;
+        margin-bottom: 0.75rem;
 
         .stages-label {
             display: block;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: #888;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
         }
 
         .stages-list {
@@ -509,74 +595,76 @@
     .loss-stats {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
 
         .stat-card {
-            padding: 1rem;
+            padding: 0.75rem;
             background: rgba(40, 50, 90, 0.3);
-            border-radius: 8px;
+            border-radius: 6px;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.25rem;
 
             .stat-label {
-                font-size: 0.85rem;
+                font-size: 0.8rem;
                 color: #888;
             }
 
             .stat-value {
-                font-size: 1.5rem;
+                font-size: 1.2rem;
                 font-weight: 700;
             }
         }
     }
 
     .loss-threshold-input {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
 
         label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
             color: #888;
             font-weight: 600;
+            font-size: 0.85rem;
         }
 
         .input-field {
             width: 100%;
-            padding: 0.75rem;
+            padding: 0.5rem;
             background: rgba(40, 50, 90, 0.6);
             border: 1px solid rgba(0, 255, 136, 0.2);
-            border-radius: 8px;
+            border-radius: 6px;
             color: #00ff88;
-            font-size: 1rem;
+            font-size: 0.9rem;
         }
     }
 
     .loss-progress-bar {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1rem;
 
         .progress-track {
             width: 100%;
-            height: 10px;
+            height: 8px;
             background: rgba(40, 50, 90, 0.6);
-            border-radius: 5px;
+            border-radius: 4px;
             overflow: hidden;
 
             .progress-fill {
                 height: 100%;
                 transition: width 0.3s ease;
-                border-radius: 5px;
+                border-radius: 4px;
             }
         }
     }
 
     .protection-status {
-        padding: 1rem;
-        border-radius: 8px;
+        padding: 0.75rem;
+        border-radius: 6px;
         font-weight: 700;
         text-align: center;
         border: 1px solid rgba(0, 255, 136, 0.2);
+        font-size: 0.9rem;
     }
 }
 
@@ -983,6 +1071,21 @@
                 }
             }
 
+            .duration-row {
+                display: grid;
+                grid-template-columns: 1fr 130px;
+                gap: 0.75rem;
+                align-items: center;
+            }
+
+            .duration-input {
+                min-width: 0;
+            }
+
+            .duration-unit {
+                min-width: 0;
+            }
+
             .console-select option {
                 background: #0a0e27;
                 color: #00ff88;
@@ -1025,8 +1128,8 @@
             border-radius: 8px;
             margin-bottom: 0.75rem;
             display: grid;
-            grid-template-columns: auto auto auto auto auto;
-            gap: 1rem;
+            grid-template-columns: 1.2fr 1fr 0.8fr 1fr 0.9fr 0.8fr;
+            gap: 0.75rem;
             align-items: center;
 
             &.pending {
@@ -1487,3 +1590,4 @@
         }
     }
 }
+

@@ -34,6 +34,7 @@ class DerivApiService {
     private pingInterval: NodeJS.Timeout | null = null;
     private subscriptions: Map<string, { request: Record<string, unknown>; callback: TSubscriptionCallback }> =
         new Map();
+    private activeSubscriptions: Set<string> = new Set(); // Track active subscriptions to prevent duplicates
     private pendingRequests: Map<
         number,
         {
@@ -122,6 +123,7 @@ class DerivApiService {
             this.ws.close();
             this.ws = null;
         }
+        this.activeSubscriptions.clear(); // Clear active subscriptions on disconnect
         this.setState(ConnectionState.DISCONNECTED);
     }
 
@@ -186,9 +188,16 @@ class DerivApiService {
         // Tracking the subscription even if disconnected
         this.subscriptions.set(subscriptionKey, { request, callback });
 
-        // If connected, send the request immediately
+        // If connected, send the request immediately (only if not already active)
         if (this.state === ConnectionState.CONNECTED || this.state === ConnectionState.AUTHORIZED) {
-            this.send(request);
+            // Check if this subscription is already active to prevent duplicates
+            if (!this.activeSubscriptions.has(subscriptionKey)) {
+                console.log('[DerivApiService] Sending new subscription:', subscriptionKey);
+                this.send(request);
+                this.activeSubscriptions.add(subscriptionKey);
+            } else {
+                console.log('[DerivApiService] Subscription already active, skipping duplicate:', subscriptionKey);
+            }
         }
 
         return () => {
@@ -204,6 +213,8 @@ class DerivApiService {
             // For now, we just remove from local tracking or send a generic forget if we have an ID
             // In a more advanced version, we'd track the subscription_id returned by the API
             this.subscriptions.delete(key);
+            this.activeSubscriptions.delete(key);
+            console.log('[DerivApiService] Unsubscribed:', key);
         }
     }
 
@@ -273,9 +284,19 @@ class DerivApiService {
 
     private restoreSubscriptions(): void {
         console.log('[DerivApiService] Restoring subscriptions:', this.subscriptions.size);
-        this.subscriptions.forEach(sub => {
-            this.send(sub.request);
+        let restored = 0;
+        this.subscriptions.forEach((sub, key) => {
+            // Only restore if not already active
+            if (!this.activeSubscriptions.has(key)) {
+                console.log('[DerivApiService] Restoring subscription:', key);
+                this.send(sub.request);
+                this.activeSubscriptions.add(key);
+                restored++;
+            } else {
+                console.log('[DerivApiService] Subscription already active, skipping:', key);
+            }
         });
+        console.log(`[DerivApiService] Restored ${restored}/${this.subscriptions.size} subscriptions`);
     }
 
     private attemptReconnect(): void {

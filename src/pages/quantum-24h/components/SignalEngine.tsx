@@ -60,7 +60,15 @@ const SignalEngine = observer(() => {
                         </div>
 
                         <button className="execute-signal-btn" onClick={() => {
-                            quantum24hAutoTraderStore.placeQuickTrade(signal.market, signal.strategy, quantum24hAutoTraderStore.current_stake);
+                            quantum24hAutoTraderStore.placeQuickTrade(
+                                signal.market,
+                                signal.strategy,
+                                quantum24hAutoTraderStore.current_stake,
+                                'over_under',
+                                'over',
+                                quantum24hAutoTraderStore.trade_duration_value,
+                                quantum24hAutoTraderStore.trade_duration_unit
+                            );
                         }}>
                             Execute Trade
                         </button>

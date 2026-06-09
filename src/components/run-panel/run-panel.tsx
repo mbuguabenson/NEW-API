@@ -305,7 +305,21 @@ const RunPanel = observer(() => {
     const { statistics } = transactions;
     const { active_tour, active_tab } = dashboard;
     const { total_payout, total_profit, total_stake, won_contracts, lost_contracts, number_of_runs } = statistics;
-    const { DASHBOARD, TUTORIALS } = DBOT_TABS;
+    const {
+        DASHBOARD,
+        TUTORIALS,
+        FREE_BOTS,
+        SIGNALS,
+        SIGNAL_CENTRE,
+        PRO_TOOL,
+        SMART_AUTO24,
+        MARKETKILLER,
+        RISK_MANAGEMENT,
+        MULTI_TRADER,
+        DTRADER,
+        TRADING_ENGINE,
+        QUANTUM_24H,
+    } = DBOT_TABS;
 
     React.useEffect(() => {
         onMount();
@@ -349,8 +363,26 @@ const RunPanel = observer(() => {
         />
     );
 
-    const show_run_panel = ![DASHBOARD, TUTORIALS].includes(active_tab) || active_tour || is_running;
-    if ((!show_run_panel && isDesktop) || active_tour === 'bot_builder') return null;
+    const hidden_run_panel_tabs = [
+        DASHBOARD,
+        FREE_BOTS,
+        SIGNALS,
+        SIGNAL_CENTRE,
+        PRO_TOOL,
+        SMART_AUTO24,
+        MARKETKILLER,
+        RISK_MANAGEMENT,
+        MULTI_TRADER,
+        DTRADER,
+        TRADING_ENGINE,
+        QUANTUM_24H,
+    ];
+
+    const show_run_panel =
+        !hidden_run_panel_tabs.includes(active_tab) &&
+        (![DASHBOARD, TUTORIALS].includes(active_tab) || active_tour || is_running);
+
+    if (!show_run_panel || active_tour === 'bot_builder') return null;
 
     return (
         <>

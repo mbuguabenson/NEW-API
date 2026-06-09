@@ -16,7 +16,11 @@ const ActiveTradesPanel = observer(() => {
                         >
                             <div className="trade-market">{trade.market}</div>
                             <div className="trade-strategy">{trade.strategy}</div>
-                            <div className="trade-entry">Entry: {trade.entry}</div>
+                            <div className="trade-duration">
+                                {trade.duration_value}
+                                {trade.duration_unit === 'seconds' ? 's' : trade.duration_unit === 'minutes' ? 'm' : 'h'}
+                            </div>
+                            <div className="trade-contract">{trade.trade_type.replace('_', ' ')} {trade.contract_type}</div>
                             <div className="trade-stake">${trade.stake}</div>
                             <div className="trade-status">{trade.status}</div>
                         </div>

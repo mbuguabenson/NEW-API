@@ -5,6 +5,7 @@ import { DerivWebSocketManager } from '@/lib/deriv-websocket-manager'
 import { useStore } from '@/hooks/useStore'
 import { FREE_BOTS_DATA } from '@/pages/free-bots/free-bots-data'
 import { DBOT_TABS } from '@/constants/bot-contents'
+import marketValidator from '@/services/market-validator'
 import './floating-ai-scanner.scss'
 
 type ScanResult = {
@@ -200,13 +201,31 @@ export default function FloatingAIScanner() {
         const collected: ScanResult[] = []
         const total = selected.length
 
-        for (let i = 0; i < total; i += 1) {
+        // Validate symbols first
+        setProgressLabel('Validating markets…')
+        const validationResult = await marketValidator.validateSymbolGroup(selected, true)
+        const symbolsToScan = validationResult.valid
+        
+        if (symbolsToScan.length === 0) {
+            setError('None of the selected markets are currently available.')
+            setIsScanning(false)
+            return
+        }
+
+        // Log fallbacks if any
+        if (validationResult.fallbacks.size > 0) {
+            console.log('[FloatingAIScanner] Using fallback symbols:', validationResult.fallbacks)
+        }
+
+        const newTotal = symbolsToScan.length
+
+        for (let i = 0; i < newTotal; i += 1) {
             if (abortRef.current) break
-            const symbol = selected[i]
+            const symbol = symbolsToScan[i]
             const market = continuousSymbols.find(item => item.symbol === symbol)
             const displayName = market?.display_name || symbol
             setProgressLabel(`Scanning ${displayName}…`)
-            setProgress(Math.round((i / total) * 100))
+            setProgress(Math.round((i / newTotal) * 100))
 
             try {
                 const history = await manager.getTicksHistory(symbol, 200)

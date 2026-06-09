@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import quantum24hAutoTraderStore from './stores/Quantum24hAutoTraderStore';
 import SessionConfigPanel from './components/SessionConfigPanel';
@@ -21,8 +21,6 @@ import FooterStatusBar from './components/FooterStatusBar';
 import './styles/quantum-24h.scss';
 
 const Quantum24hAutoTrader = observer(() => {
-    const [active_subtab, set_active_subtab] = useState('overview');
-
     useEffect(() => {
         const update_interval = setInterval(() => {
             quantum24hAutoTraderStore.updateHourlyProgress();
@@ -57,90 +55,72 @@ const Quantum24hAutoTrader = observer(() => {
                 <p className="quantum-24h-subtitle">Institutional-Grade Automated Trading System</p>
             </div>
 
-            <div className="quantum-24h-subtabs">
-                <button
-                    className={`subtab-button ${active_subtab === 'overview' ? 'active' : ''}`}
-                    onClick={() => set_active_subtab('overview')}
-                >
-                    📊 Overview
-                </button>
-                <button
-                    className={`subtab-button ${active_subtab === 'markets' ? 'active' : ''}`}
-                    onClick={() => set_active_subtab('markets')}
-                >
-                    🎯 Market Power
-                </button>
-                <button
-                    className={`subtab-button ${active_subtab === 'signals' ? 'active' : ''}`}
-                    onClick={() => set_active_subtab('signals')}
-                >
-                    ⚡ Signals
-                </button>
-                <button
-                    className={`subtab-button ${active_subtab === 'trading' ? 'active' : ''}`}
-                    onClick={() => set_active_subtab('trading')}
-                >
-                    💹 Trading
-                </button>
-                <button
-                    className={`subtab-button ${active_subtab === 'analytics' ? 'active' : ''}`}
-                    onClick={() => set_active_subtab('analytics')}
-                >
-                    📈 Analytics
-                </button>
-            </div>
-
-            {active_subtab === 'overview' && (
-                <div className="quantum-24h-overview">
-                    <div className="overview-top-row">
+            <div className="quantum-24h-unified-page">
+                <section className="section-session-control">
+                    <h2 className="section-title">Session Control</h2>
+                    <div className="section-content">
                         <SessionConfigPanel />
                         <HourlyTargetTracker />
                         <SessionTargetTracker />
                     </div>
+                </section>
 
-                    <div className="overview-middle-row">
+                <section className="section-risk-management">
+                    <h2 className="section-title">Risk Management</h2>
+                    <div className="section-content">
                         <AutoStakeCalculator />
                         <MartingaleSettings />
                         <LossProtectionPanel />
                     </div>
+                </section>
 
-                    <div className="overview-bottom-row">
-                        <MarketPowerBoard show_limited={true} />
-                        <AIInsightsPanel />
+                {quantum24hAutoTraderStore.is_recovery_mode && (
+                    <section className="section-recovery">
+                        <RecoveryMode />
+                    </section>
+                )}
+
+                <section className="section-market-analysis">
+                    <h2 className="section-title">Market Power Analysis</h2>
+                    <div className="section-content">
+                        <MarketPowerBoard show_limited={false} />
                     </div>
-                </div>
-            )}
-
-            {active_subtab === 'markets' && (
-                <div className="quantum-24h-markets">
-                    <MarketPowerBoard show_limited={false} />
-                    <div className="markets-analysis-row">
+                    <div className="section-content zones-row">
                         <SafeZonesPanel />
                         <DangerZonesPanel />
                     </div>
-                </div>
-            )}
+                </section>
 
-            {active_subtab === 'signals' && (
-                <div className="quantum-24h-signals">
-                    <SignalEngine />
-                </div>
-            )}
+                <section className="section-trading-signals">
+                    <h2 className="section-title">Trading Signals</h2>
+                    <div className="section-content">
+                        <SignalEngine />
+                    </div>
+                </section>
 
-            {active_subtab === 'trading' && (
-                <div className="quantum-24h-trading">
-                    {quantum24hAutoTraderStore.is_recovery_mode && <RecoveryMode />}
-                    <LiveTradingConsole />
-                    <ActiveTradesPanel />
-                </div>
-            )}
+                <section className="section-trading-console">
+                    <h2 className="section-title">Live Trading</h2>
+                    <div className="section-content">
+                        <LiveTradingConsole />
+                        <ActiveTradesPanel />
+                    </div>
+                </section>
 
-            {active_subtab === 'analytics' && (
-                <div className="quantum-24h-analytics">
-                    <PerformanceDashboard />
-                    <TransactionHistory />
-                </div>
-            )}
+                <section className="section-ai-insights">
+                    <h2 className="section-title">AI Insights</h2>
+                    <div className="section-content">
+                        <AIInsightsPanel />
+                    </div>
+                </section>
+
+                <section className="section-performance">
+                    <h2 className="section-title">Performance Analytics</h2>
+                    <div className="section-content">
+                        <PerformanceDashboard />
+                        <TransactionHistory />
+                    </div>
+                </section>
+            </div>
 
             <FooterStatusBar />
         </div>

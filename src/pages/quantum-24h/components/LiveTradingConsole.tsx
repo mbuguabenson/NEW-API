@@ -1,18 +1,22 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { v4 as uuidv4 } from 'uuid';
 import quantum24hAutoTraderStore from '../stores/Quantum24hAutoTraderStore';
 
 const LiveTradingConsole = observer(() => {
-    const [trade_type, set_trade_type] = React.useState('over_under');
-    const [contract_type, set_contract_type] = React.useState('over');
-    const [ticks, set_ticks] = React.useState(5);
+    const [trade_type, set_trade_type] = React.useState<'over_under' | 'even_odd' | 'high_low'>('over_under');
+    const [contract_type, set_contract_type] = React.useState<'over' | 'under'>('over');
+    const [duration_value, set_duration_value] = React.useState(5);
+    const [duration_unit, set_duration_unit] = React.useState<'seconds' | 'minutes' | 'hours'>('minutes');
 
     const place_trade = () => {
         quantum24hAutoTraderStore.placeQuickTrade(
             quantum24hAutoTraderStore.current_market,
             quantum24hAutoTraderStore.current_strategy,
-            quantum24hAutoTraderStore.current_stake
+            quantum24hAutoTraderStore.current_stake,
+            trade_type,
+            contract_type,
+            duration_value,
+            duration_unit
         );
     };
 
@@ -81,15 +85,25 @@ const LiveTradingConsole = observer(() => {
                 </div>
 
                 <div className="console-section">
-                    <label>Ticks</label>
-                    <input
-                        type="number"
-                        value={ticks}
-                        onChange={(e) => set_ticks(parseInt(e.target.value))}
-                        className="console-input"
-                        min="1"
-                        max="100"
-                    />
+                    <label>Duration</label>
+                    <div className="duration-row">
+                        <input
+                            type="number"
+                            value={duration_value}
+                            onChange={(e) => set_duration_value(Math.max(1, parseInt(e.target.value) || 1))}
+                            className="console-input duration-input"
+                            min="1"
+                        />
+                        <select
+                            value={duration_unit}
+                            onChange={(e) => set_duration_unit(e.target.value as 'seconds' | 'minutes' | 'hours')}
+                            className="console-select duration-unit"
+                        >
+                            <option value="seconds">Seconds</option>
+                            <option value="minutes">Minutes</option>
+                            <option value="hours">Hours</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div className="console-section">

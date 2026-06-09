@@ -30,6 +30,10 @@ export interface IActiveQuickTrade {
     id: string;
     market: string;
     strategy: string;
+    trade_type: 'over_under' | 'even_odd' | 'high_low';
+    contract_type: 'over' | 'under';
+    duration_value: number;
+    duration_unit: 'seconds' | 'minutes' | 'hours';
     entry: number;
     stake: number;
     profit_loss: number;
@@ -73,6 +77,8 @@ class Quantum24hAutoTraderStore {
     account_balance = 10000;
     current_stake = 10;
     max_exposure = 200;
+    trade_duration_value = 5;
+    trade_duration_unit: 'seconds' | 'minutes' | 'hours' = 'minutes';
 
     // Market Data
     market_powers: IMarketPower[] = [];
@@ -123,12 +129,12 @@ class Quantum24hAutoTraderStore {
     // Auto Market Selection
     auto_market_selection = true;
     available_markets = [
+        'Volatility 1s',
         'Volatility 10',
         'Volatility 25',
         'Volatility 50',
         'Volatility 75',
         'Volatility 100',
-        'Volatility 1s',
     ];
 
     // AI Insights
@@ -166,6 +172,8 @@ class Quantum24hAutoTraderStore {
             active_trades: observable,
             current_market: observable,
             current_strategy: observable,
+            trade_duration_value: observable,
+            trade_duration_unit: observable,
 
             // Performance
             performance_stats: observable,
@@ -310,11 +318,23 @@ class Quantum24hAutoTraderStore {
             (elapsed_hours / this.session_config.duration_hours) * 100 + this.hourly_targets.percentage_achieved * 0.5;
     };
 
-    placeQuickTrade = (market: string, strategy: string, stake: number) => {
+    placeQuickTrade = (
+        market: string,
+        strategy: string,
+        stake: number,
+        trade_type: 'over_under' | 'even_odd' | 'high_low',
+        contract_type: 'over' | 'under',
+        duration_value: number,
+        duration_unit: 'seconds' | 'minutes' | 'hours'
+    ) => {
         const trade: IActiveQuickTrade = {
             id: `trade-${Date.now()}`,
             market,
             strategy,
+            trade_type,
+            contract_type,
+            duration_value,
+            duration_unit,
             entry: Math.floor(Math.random() * 100),
             stake,
             profit_loss: 0,

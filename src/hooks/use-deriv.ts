@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import DerivWebSocket from '@/lib/deriv-websocket';
+import derivApiService from '@/lib/deriv-api-service';
 import AnalysisEngine, { AnalysisResult, Signal } from '@/lib/analysis-engine';
 import AIPredictor, { AIPredictionResult } from '@/lib/ai-predictor';
 
@@ -19,7 +19,7 @@ export const useDeriv = (initialSymbol = 'R_100', maxTicks = 100) => {
     const [proSignals, setProSignals] = useState<Signal[]>([]);
     const [aiPrediction, setAiPrediction] = useState<AIPredictionResult | null>(null);
 
-    const wsRef = useRef<DerivWebSocket | null>(null);
+    const wsRef = useRef<{ unsubscribe: () => void } | null>(null);
     const engineRef = useRef<AnalysisEngine>(new AnalysisEngine(maxTicks));
     const predictorRef = useRef<AIPredictor>(new AIPredictor(maxTicks));
 
@@ -50,26 +50,34 @@ export const useDeriv = (initialSymbol = 'R_100', maxTicks = 100) => {
     }, []);
 
     const connect = useCallback(async () => {
-        if (!wsRef.current) {
-            wsRef.current = new DerivWebSocket();
-            wsRef.current.subscribe('tick', handleTick);
-
-            wsRef.current.subscribe('active_symbols', data => {
-                if (data.active_symbols) {
-                    setAvailableSymbols(data.active_symbols);
-                }
-            });
-        }
-
         try {
             setConnectionStatus('reconnecting');
             addLog('Connecting to Deriv...');
-            await wsRef.current.connect();
+            
+            // Ensure connection is established
+            await derivApiService.connect();
             setConnectionStatus('connected');
-            addLog('Connected to Deriv WebSocket');
+            addLog('Connected to Deriv');
 
-            wsRef.current.subscribeTicks(symbol);
-            wsRef.current.send({ active_symbols: 'brief', product_type: 'basic' });
+            // Subscribe to ticks for the current symbol
+            wsRef.current = derivApiService.subscribe(
+                { ticks: symbol, subscribe: 1 },
+                (data) => {
+                    if (data.tick) {
+                        handleTick(data);
+                    }
+                }
+            ) as unknown as { unsubscribe: () => void };
+
+            // Fetch available symbols
+            const response = await derivApiService.sendRequest({
+                active_symbols: 'brief',
+                product_type: 'basic',
+            });
+
+            if (response.active_symbols) {
+                setAvailableSymbols(response.active_symbols);
+            }
         } catch (error) {
             setConnectionStatus('disconnected');
             addLog(`Connection error: ${error}`);
@@ -79,7 +87,11 @@ export const useDeriv = (initialSymbol = 'R_100', maxTicks = 100) => {
     useEffect(() => {
         connect();
         return () => {
-            wsRef.current?.disconnect();
+            if (wsRef.current) {
+                wsRef.current.unsubscribe?.();
+                wsRef.current = null;
+            }
+            derivApiService.disconnect();
         };
     }, []); // Run once on mount
 
@@ -89,7 +101,6 @@ export const useDeriv = (initialSymbol = 'R_100', maxTicks = 100) => {
             engineRef.current = new AnalysisEngine(newMax);
             predictorRef.current = new AIPredictor(newMax);
             setTickCount(0);
-            // In a full implementation, we would call wsRef.current?.send({ ticks_history: symbol, count: newMax })
         },
         [addLog]
     );
@@ -98,15 +109,20 @@ export const useDeriv = (initialSymbol = 'R_100', maxTicks = 100) => {
         (newSymbol: string) => {
             if (newSymbol !== symbol) {
                 addLog(`Switching symbol to ${newSymbol}`);
-                wsRef.current?.unsubscribeTicks();
+                // Unsubscribe from old symbol
+                if (wsRef.current) {
+                    wsRef.current.unsubscribe?.();
+                    wsRef.current = null;
+                }
                 setSymbol(newSymbol);
                 setTickCount(0);
                 engineRef.current = new AnalysisEngine(engineRef.current.maxTicks);
                 predictorRef.current = new AIPredictor(predictorRef.current.maxTicks);
-                wsRef.current?.subscribeTicks(newSymbol);
+                // Reconnect with new symbol
+                connect();
             }
         },
-        [symbol, addLog]
+        [symbol, addLog, connect]
     );
 
     const exportData = useCallback(
